@@ -1,0 +1,15 @@
+# Free scheduler: flips due SCHEDULED posts to PUBLISHED and triggers revalidation.
+# (Posts are also lazily visible once scheduled_at passes, so this only needs to be roughly on time.)
+name: Publish scheduled posts
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  publish-due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          curl -fsS -X POST "${{ secrets.API_BASE_URL }}/api/v1/internal/publish-due" \
+            -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}"
